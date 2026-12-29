@@ -149,6 +149,36 @@ describe('mande', () => {
     )
   })
 
+  it('does not use the data as options when the url is omitted', async () => {
+    const spy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({}))
+    let api = mande('/api/graphql')
+    await expect(api.post({ query: '{ a }', variables: {} })).resolves.toEqual({})
+    expect(spy).toHaveBeenCalledWith(
+      '/api/graphql',
+      expect.objectContaining({
+        body: '{"query":"{ a }","variables":{}}',
+        method: 'POST',
+      }),
+    )
+    expect(spy.mock.lastCall![1]).not.toHaveProperty('variables')
+  })
+
+  it('uses the second argument as options when the url is omitted', async () => {
+    const spy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({}))
+    let api = mande('/api/users')
+    await expect(
+      api.post({ query: 'a' }, { query: { page: '2' }, headers: { 'X-Foo': 'bar' } }),
+    ).resolves.toEqual({})
+    expect(spy).toHaveBeenCalledWith(
+      '/api/users?page=2',
+      expect.objectContaining({
+        body: '{"query":"a"}',
+        headers: expect.objectContaining({ 'X-Foo': 'bar' }),
+        method: 'POST',
+      }),
+    )
+  })
+
   it('can add custom headers', async () => {
     const spy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({}))
     let api = mande('/api/')
