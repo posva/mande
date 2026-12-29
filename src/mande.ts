@@ -314,15 +314,17 @@ export function mande(
     let url: string | number
     let data: any
     // at least the URL was omitted, localOptions wasn't passed so we can safely override it
-    // get(options) or put(data, options) or put(options)
+    // get(options) or put(data) or put(data, options)
     if (typeof urlOrDataOrOptions === 'object') {
       url = ''
-      // if urlOrDataOrOptions is an object, it's either options or data
-      // if dataOrOptions was passed, urlOrDataOrOptions is data
-      localOptions = dataOrOptions || urlOrDataOrOptions || {}
-      // if it's a POST/PUT/PATCH, dataOrOptions is data
-      // if it's option, we will set data to options but it will be ignored later
-      data = urlOrDataOrOptions
+      if (method[0] === 'P') {
+        // if it's a POST/PUT/PATCH, urlOrDataOrOptions is data and dataOrOptions is options
+        data = urlOrDataOrOptions
+        localOptions = dataOrOptions || {}
+      } else {
+        // GET/DELETE have no body, so urlOrDataOrOptions is options
+        localOptions = urlOrDataOrOptions || {}
+      }
     } else {
       // get(url) or get(url, options) or put(url, data) or put(url, data, options)
       url = urlOrDataOrOptions
